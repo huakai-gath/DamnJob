@@ -1,0 +1,54 @@
+{
+  "boss_config": [
+    {
+      "debugger": 0,
+      "wait_time": 10,
+      "keywords": "[]",
+      "city_code": "",
+      "industry": "[]",
+      "job_type": "不限",
+      "experience": "[]",
+      "degree": "[]",
+      "salary": "[]",
+      "scale": "[]",
+      "stage": "[]",
+      "say_hi": "您好，我对这个岗位很感兴趣，期待进一步沟通，谢谢！",
+      "expected_salary_min": 0,
+      "expected_salary_max": 0,
+      "enable_ai": 0,
+      "send_img_resume": 0,
+      "filter_dead_hr": 0,
+      "dead_status": "[]",
+      "allow_repeat_chat": 0,
+      "repeat_chat_messages": null
+    }
+  ],
+  "liepin_config": [
+    {
+      "keywords": "[]",
+      "city": "",
+      "salary_code": ""
+    }
+  ],
+  "job51_config": [
+    {
+      "keywords": "[]",
+      "job_area": "[]",
+      "salary": "[]"
+    }
+  ],
+  "zhilian_config": [
+    {
+      "keywords": "[]",
+      "city_code": "",
+      "salary": ""
+    }
+  ],
+  "ai": [
+    {
+      "introduce": "",
+      "prompt": "我目前在找工作,%s,我期望的岗位方向是【%s】,目前我需要投递的岗位名称是【%s】,这个岗位的要求是【%s】,如果这个岗位和我的期望与经历基本符合，请帮我写一段给HR打招呼的文本；如果完全不相干，直接返回false。只返回需要的内容，不要语气助词，重点突出我与岗位的匹配度和优势。我自己写的招呼语是：【%s】，可参照并适当调整。"
+    }
+  ],
+  "boss_blacklist": []
+}

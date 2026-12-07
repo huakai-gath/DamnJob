@@ -1,0 +1,13 @@
+// pluginManagement 必须在脚本最前面：优先走阿里云 gradle-plugin 镜像，plugins.gradle.org 直连经常被代理断 TLS
+pluginManagement {
+    repositories {
+        maven { url = uri('https://maven.aliyun.com/repository/gradle-plugin') }
+        gradlePluginPortal()
+    }
+}
+// foojay resolver：允许 Gradle 自动下载 toolchain 要求的 JDK 21（本机只有 JDK 25）
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+// Project identity: keep the Gradle name aligned with the repository name.
+rootProject.name = 'damnjob'

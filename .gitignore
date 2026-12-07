@@ -1,0 +1,68 @@
+# Build output
+target/
+build/
+.gradle/
+
+# Runtime database (the sanitized template below is the only tracked DB file)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/db/*
+!/db/getjobs.db.template
+
+# Local configuration and secrets
+config.yaml
+.env
+cookie.json
+cookies/
+data.json
+src/main/java/boss/data.json
+*.bak
+settings.xml
+
+# Playwright / browser profiles (login state)
+.playwright/
+ms-playwright/
+playwright-*
+browser-data*/
+chromedriver
+
+# Runtime resume images
+/data/boss/resume/
+/src/main/resources/resume*
+*.jpg
+
+# Frontend dependencies and build output
+front/node_modules/
+front/.next/
+front/out/
+front/.turbo/
+
+# IDE / OS
+*.iws
+*.iml
+*.ipr
+.idea
+.vscode/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+.DS_Store
+
+# Logs
+*.log
+merge_prs.log
+
+# Local AI instructions
+CLAUDE.md
+.claude
+
+# Misc
+nul
+dist.zip
+.git-rewrite
