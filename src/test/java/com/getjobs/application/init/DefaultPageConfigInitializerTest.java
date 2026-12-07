@@ -19,6 +19,7 @@ class DefaultPageConfigInitializerTest {
     @TempDir Path directory;
     private JdbcTemplate jdbc;
     private DefaultPageConfigInitializer initializer;
+    private Map<String, List<Map<String, Object>>> defaults;
 
     @BeforeEach
     void setup() throws Exception {
@@ -26,12 +27,20 @@ class DefaultPageConfigInitializerTest {
         source.setUrl("jdbc:sqlite:" + directory.resolve("test.db"));
         jdbc = new JdbcTemplate(source);
         ObjectMapper mapper = new ObjectMapper();
-        Map<String, List<Map<String, Object>>> defaults;
         try (var input = new ClassPathResource("defaults/page-config.json").getInputStream()) {
             defaults = mapper.readValue(input, new TypeReference<>() {});
         }
         for (var table : defaults.entrySet()) {
-            String columns = String.join(",", table.getValue().getFirst().keySet());
+            String columns;
+            if (table.getValue().isEmpty()) {
+                // Sanitized defaults leave the blacklist empty; the schema still has to exist.
+                if (!"boss_blacklist".equals(table.getKey())) {
+                    throw new IllegalStateException("默认配置缺少 " + table.getKey() + " 的字段");
+                }
+                columns = "type TEXT,value TEXT";
+            } else {
+                columns = String.join(",", table.getValue().getFirst().keySet());
+            }
             jdbc.execute("CREATE TABLE " + table.getKey() + " (id INTEGER PRIMARY KEY," + columns + ")");
         }
         jdbc.execute("CREATE TABLE cookie (value TEXT)");
@@ -42,10 +51,14 @@ class DefaultPageConfigInitializerTest {
     @Test
     void seedsFreshDatabaseWithoutSessionsAndDoesNotRepeatOnRestart() throws Exception {
         initializer.run();
-        assertEquals("上海", jdbc.queryForObject("SELECT city_code FROM boss_config", String.class));
-        assertTrue(jdbc.queryForObject("SELECT keywords FROM boss_config", String.class).contains("大模型"));
-        assertEquals(16, jdbc.queryForObject("SELECT COUNT(*) FROM boss_blacklist", Integer.class));
-        assertEquals(5, jdbc.queryForObject("SELECT prompt FROM ai", String.class).split("%s", -1).length - 1);
+        Map<String, Object> boss = defaults.get("boss_config").getFirst();
+        assertEquals(boss.get("city_code"), jdbc.queryForObject("SELECT city_code FROM boss_config", String.class));
+        assertEquals(boss.get("keywords"), jdbc.queryForObject("SELECT keywords FROM boss_config", String.class));
+        assertEquals(defaults.get("boss_blacklist").size(),
+                jdbc.queryForObject("SELECT COUNT(*) FROM boss_blacklist", Integer.class));
+        String expectedPrompt = (String) defaults.get("ai").getFirst().get("prompt");
+        assertEquals(expectedPrompt.split("%s", -1).length - 1,
+                jdbc.queryForObject("SELECT prompt FROM ai", String.class).split("%s", -1).length - 1);
         assertEquals("existing-session", jdbc.queryForObject("SELECT value FROM cookie", String.class));
         jdbc.update("UPDATE boss_config SET city_code='用户修改的城市'");
         jdbc.update("DELETE FROM boss_blacklist");
